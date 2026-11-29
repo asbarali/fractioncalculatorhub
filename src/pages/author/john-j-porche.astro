@@ -7,8 +7,8 @@ const guides = (await getCollection('guides')).filter((g) => g.data.pubDate <= n
 const jsonld = [{ '@type': 'ProfilePage', mainEntity: { '@type': 'Person', '@id': `${SITE.url}/author/john-j-porche/#person`, name: SITE.author.name, url: SITE.url + SITE.author.url, worksFor: { '@id': `${SITE.url}/#org` } } }];
 ---
 <Base title="John J. Porche, Author" description="John J. Porche writes and reviews the calculators and guides on Fraction Calculator Hub." path="/author/john-j-porche/" jsonld={jsonld}>
-  <Crumbs items={[['Home', '/'], ['John J. Porche', null]]} />
   <div class="wrap"><div class="read">
+    <Crumbs items={[['Home', '/'], ['John J. Porche', null]]} />
     <h1>John J. Porche</h1>
     <p>John J. Porche writes the guides and reviews the calculators on Fraction Calculator Hub. His focus is clear explanations of everyday math: fractions, factors and multiples, ratios and right triangles, with worked examples you can follow line by line.</p>
     <p>Each page he publishes follows the <a href="/editorial-policy/">editorial policy</a>: a direct answer first, then the method, then a checked example.</p>
