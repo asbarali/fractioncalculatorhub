@@ -1,0 +1,18 @@
+---
+import Legal from '../components/Legal.astro';
+import { SITE } from '../data/site.js';
+---
+<Legal title="About Fraction Calculator Hub" description="Who runs Fraction Calculator Hub, what the site covers and how the calculators and guides are made." path="/about/">
+  <p>Fraction Calculator Hub is a free collection of math calculators and guides. Every calculator shows its working, not just an answer, so you can learn the method as well as get the number.</p>
+  <h2>What you will find here</h2>
+  <ul>
+    <li><strong>Fraction tools:</strong> add, subtract, multiply, divide, simplify, compare and convert fractions.</li>
+    <li><strong>Factors and multiples:</strong> LCM, GCF, prime factorization and the least common denominator.</li>
+    <li><strong>Ratios and triangles:</strong> a ratio simplifier and a hypotenuse calculator.</li>
+    <li><strong>Guides:</strong> short written lessons with worked examples and diagrams for each topic.</li>
+  </ul>
+  <h2>How the site is made</h2>
+  <p>The calculators run in your browser. They use exact integer arithmetic for fractions, so you do not get rounding errors in fraction answers. Content is written and reviewed by <a href={SITE.author.url}>{SITE.author.name}</a> and checked against the rules in our <a href="/editorial-policy/">editorial policy</a>.</p>
+  <h2>Get in touch</h2>
+  <p>Spotted a mistake or want a calculator added? Use the <a href="/contact/">contact page</a>.</p>
+</Legal>

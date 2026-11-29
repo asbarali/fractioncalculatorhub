@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from './Crumbs.astro';
+import Byline from './Byline.astro';
+import { SITE, SILOS } from '../data/site.js';
+import { TOOLS, toolPath, toolBySlug } from '../data/tools.js';
+import { runTool } from '../lib/engine.js';
+import { resultHtml } from '../lib/render.js';
+import { flowInfographic } from '../lib/visuals.js';
+import { getCollection } from 'astro:content';
+
+const { tool } = Astro.props;
+const path = toolPath(tool);
+const defaults = Object.fromEntries(tool.inputs.map((i) => [i.id, i.value]));
+const first = runTool(tool.kind, defaults);
+const flow = flowInfographic({ title: `What you get from the ${tool.name}`, ...tool.flow });
+const label = (inp) => {
+  const sym = { add: '+', sub: '−', mul: '×', div: '÷' };
+  if (tool.kind === 'percent') return ({ of: `${inp.a}% of ${inp.b}`, is: `${inp.a} is what % of ${inp.b}`, change: `change from ${inp.a} to ${inp.b}`, whole: `${inp.a} is ${inp.b}% of what` })[inp.mode];
+  if (tool.kind === 'partial') return `${inp.num} ÷ ${inp.den}`;
+  if (tool.kind === 'hypotenuse') return inp.find === 'c' ? `legs ${inp.a} and ${inp.b}` : `hypotenuse ${inp.a}, leg ${inp.b}`;
+  if (tool.kind === 'mixed' && inp.mode === 'convert') return `convert ${inp.a}`;
+  if (inp.op) return `${inp.a} ${sym[inp.op]} ${inp.b}`;
+  if (inp.b) return `${inp.a} vs ${inp.b}`;
+  return inp.a;
+};
+const examples = tool.examples.map((e) => ({ label: label(e), r: runTool(tool.kind, e) })).filter((x) => x.r.ok);
+const practice = tool.practice.map((e) => ({ label: label(e), r: runTool(tool.kind, e) })).filter((x) => x.r.ok);
+const related = tool.related.map((s) => toolBySlug(s)).filter(Boolean);
+const guides = (await getCollection('guides')).filter((g) => tool.guides.includes(g.id) && g.data.pubDate <= new Date());
+const silo = SILOS[tool.silo];
+const crumbs = [['Home', '/']];
+if (tool.slug) crumbs.push([silo.name, `/${tool.silo}/`], [tool.name, null]); else crumbs.push([tool.name, null]);
+const jsonld = [
+  { '@type': 'WebPage', '@id': `${SITE.url}${path}#page`, url: `${SITE.url}${path}`, name: tool.title, description: tool.desc, isPartOf: { '@id': `${SITE.url}/#website` }, dateModified: SITE.lastReviewed, author: { '@type': 'Person', name: SITE.author.name, url: SITE.url + SITE.author.url } },
+  { '@type': 'WebApplication', name: tool.h1, url: `${SITE.url}${path}`, applicationCategory: 'EducationalApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: tool.desc },
+  { '@type': 'FAQPage', mainEntity: tool.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, ...(h ? { item: SITE.url + h } : {}) })) },
+];
+---
+<Base title={tool.title} description={tool.desc} path={path} ogImage={`/og/tools/${tool.slug || 'home'}.png`} jsonld={jsonld}>
+  <Crumbs items={crumbs} />
+  <div class="wrap" style="padding-top:8px">
+    <div class="read" style="max-width:900px;margin:0">
+      <h1>{tool.h1}</h1>
+      <Byline />
+      <div class="answer-box"><strong class="label">Quick answer</strong>{tool.answer}</div>
+    </div>
+
+    <section class="calc" aria-label={`${tool.h1} tool`} data-kind={tool.kind}>
+      <form id="calc-form" novalidate autocomplete="off">
+        {tool.inputs.map((i) => (
+          <div class="field" data-show={i.showWhen} id={`f-${i.id}`}>
+            <label for={i.id}>{i.label}</label>
+            {i.type === 'select'
+              ? <select id={i.id} name={i.id}>{i.options.map(([v, l]) => <option value={v} selected={v === i.value}>{l}</option>)}</select>
+              : <input id={i.id} name={i.id} type="text" inputmode="text" placeholder={i.placeholder} value={i.value} />}
+          </div>
+        ))}
+        <div class="btns">
+          <button class="btn" type="submit">Calculate</button>
+          <button class="btn alt" type="button" id="reset">Reset</button>
+          <button class="btn alt" type="button" id="copy">Copy answer</button>
+        </div>
+      </form>
+      <p class="hint">{tool.hint}</p>
+      <p class="error" id="err" role="alert"></p>
+      <div class="result" id="result" aria-live="polite" set:html={first.ok ? resultHtml(first) : ''} />
+      <p class="hint" id="note">Example shown: the default numbers above. Change them and press Calculate.</p>
+    </section>
+
+    <div class="read" style="max-width:900px;margin:0">
+      <section class="section">
+        <h2>What you get when you use this calculator</h2>
+        <p>Every result includes the answer, a picture of what the answer means and the full working, so you can check the method as well as the number.</p>
+        <div set:html={flow} />
+      </section>
+
+      <section class="section">
+        <h2>How to use the {tool.name}</h2>
+        <ol>
+          <li>Type your numbers into the boxes above.</li>
+          <li>Press <strong>Calculate</strong> (or hit Enter).</li>
+          <li>Read the highlighted answer, check the picture, then follow the numbered steps to see how it was found.</li>
+          <li>Use <strong>Copy answer</strong> to paste the result into your homework or notes.</li>
+        </ol>
+      </section>
+
+      <section class="section">
+        <h2>Formula and method</h2>
+        <table class="formula-table"><tbody>
+          {tool.formula.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
+        </tbody></table>
+      </section>
+
+      <section class="section">
+        <h2>Worked examples</h2>
+        {examples.map((e, i) => (
+          <div class="example">
+            <h3>Example {i + 1}: {e.label}</h3>
+            <p set:html={e.r.answer} />
+            {i < 2 && <ol class="steps" set:html={e.r.steps.map((s) => `<li>${s}</li>`).join('')} />}
+            {i >= 2 && <details><summary>Show the steps</summary><ol class="steps" set:html={e.r.steps.map((s) => `<li>${s}</li>`).join('')} /></details>}
+          </div>
+        ))}
+      </section>
+
+      <section class="section">
+        <h2>Practice problems</h2>
+        <p>Try each one on paper first, then open the answer.</p>
+        {practice.map((e, i) => (
+          <details><summary>Problem {i + 1}: {e.label}</summary><p set:html={e.r.answer} /></details>
+        ))}
+      </section>
+
+      <section class="section faq">
+        <h2>Frequently asked questions</h2>
+        {tool.faqs.map(([q, a]) => (<details><summary><h3>{q}</h3></summary><p>{a}</p></details>))}
+      </section>
+
+      {guides.length > 0 && (
+        <section class="section">
+          <h2>Learn the method</h2>
+          <div class="card-grid">
+            {guides.map((g) => (<a class="card" href={`/${g.data.silo}/${g.id}/`}><h3>{g.data.title}</h3><p>{g.data.description}</p></a>))}
+          </div>
+        </section>
+      )}
+
+      <section class="section">
+        <h2>Related calculators</h2>
+        <div class="card-grid">
+          {related.map((t) => (<a class="card" href={toolPath(t)}><h3>{t.name}</h3><p>{t.desc}</p></a>))}
+        </div>
+      </section>
+      <p class="note">Calculators are for learning and general use. If a result matters (an exam, a build, a purchase), double-check it. <a href="/disclaimer/">Read the disclaimer</a>.</p>
+    </div>
+  </div>
+</Base>
+<script>
+  import { runTool } from '../lib/engine.js';
+  import { resultHtml } from '../lib/render.js';
+  const root = document.querySelector('.calc');
+  const kind = root.dataset.kind;
+  const form = document.getElementById('calc-form');
+  const resBox = document.getElementById('result');
+  const errBox = document.getElementById('err');
+  const note = document.getElementById('note');
+  const defaults = {};
+  form.querySelectorAll('input,select').forEach((el) => (defaults[el.id] = el.value));
+  const syncShow = () => {
+    const mode = form.querySelector('#mode');
+    form.querySelectorAll('[data-show]').forEach((f) => { f.hidden = !(mode && mode.value === f.dataset.show); });
+  };
+  const collect = () => Object.fromEntries([...form.querySelectorAll('input,select')].map((el) => [el.id, el.value]));
+  const run = () => {
+    errBox.textContent = '';
+    const r = runTool(kind, collect());
+    if (!r.ok) { errBox.textContent = r.error; resBox.hidden = true; return; }
+    resBox.hidden = false;
+    resBox.innerHTML = resultHtml(r);
+    resBox.dataset.copy = r.summary;
+    if (note) note.hidden = true;
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  form.querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { syncShow(); run(); }));
+  document.getElementById('reset').addEventListener('click', () => {
+    form.querySelectorAll('input,select').forEach((el) => (el.value = defaults[el.id]));
+    syncShow(); run();
+  });
+  document.getElementById('copy').addEventListener('click', async (e) => {
+    const t = resBox.dataset.copy || resBox.textContent.slice(0, 200);
+    try { await navigator.clipboard.writeText(t); e.target.textContent = 'Copied!'; } catch { e.target.textContent = 'Press Ctrl+C to copy'; }
+    setTimeout(() => (e.target.textContent = 'Copy answer'), 1800);
+  });
+  syncShow();
+</script>

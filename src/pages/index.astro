@@ -1,0 +1,6 @@
+---
+import { TOOLS } from '../data/tools.js';
+import ToolPage from '../components/ToolPage.astro';
+const tool = TOOLS.find((t) => !t.slug);
+---
+<ToolPage tool={tool} />

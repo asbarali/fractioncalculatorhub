@@ -1,0 +1,12 @@
+# Cannibalization guards: the homepage owns "fraction calculator"
+/fraction-calculator /  301
+/fraction-calculator/ /  301
+/fractions/fraction-calculator /  301
+/fractions/fraction-calculator/ /  301
+/gcd-calculator /factors-and-multiples/gcf-calculator/ 301
+/gcd-calculator/ /factors-and-multiples/gcf-calculator/ 301
+/hcf-calculator /factors-and-multiples/gcf-calculator/ 301
+/hcf-calculator/ /factors-and-multiples/gcf-calculator/ 301
+/greatest-common-divisor-calculator /factors-and-multiples/gcf-calculator/ 301
+/greatest-common-divisor-calculator/ /factors-and-multiples/gcf-calculator/ 301
+/sitemap-index.xml /sitemap.xml 301

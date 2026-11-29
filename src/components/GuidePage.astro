@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from './Crumbs.astro';
+import Byline from './Byline.astro';
+import { render, getCollection } from 'astro:content';
+import { SITE, SILOS } from '../data/site.js';
+import { TOOLS, toolBySlug, toolPath } from '../data/tools.js';
+import { guideInfographic } from '../lib/visuals.js';
+const { guide } = Astro.props;
+const d = guide.data;
+const { Content, headings } = await render(guide);
+const path = `/${d.silo}/${guide.id}/`;
+const silo = SILOS[d.silo];
+const tool = d.tool !== undefined ? toolBySlug(d.tool) : null;
+const info = guideInfographic(d.info);
+const all = (await getCollection('guides')).filter((g) => g.data.pubDate <= new Date());
+const rel = d.related.map((id) => all.find((g) => g.id === id)).filter(Boolean);
+const toc = headings.filter((h) => h.depth === 2);
+const crumbs = [['Home', '/'], [silo.name, `/${d.silo}/`], [d.h1 || d.title, null]];
+const img = `/images/guides/${guide.id}.png`;
+const modified = d.updated || d.pubDate;
+const jsonld = [
+  { '@type': 'Article', '@id': `${SITE.url}${path}#article`, headline: d.h1 || d.title, description: d.description, image: [`${SITE.url}${img}`], datePublished: d.pubDate.toISOString(), dateModified: modified.toISOString(), mainEntityOfPage: `${SITE.url}${path}`, author: { '@type': 'Person', name: SITE.author.name, url: SITE.url + SITE.author.url }, publisher: { '@id': `${SITE.url}/#org` } },
+  ...(d.faqs.length ? [{ '@type': 'FAQPage', mainEntity: d.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
+  { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, ...(h ? { item: SITE.url + h } : {}) })) },
+];
+---
+<Base title={d.title} description={d.description} path={path} ogImage={img} jsonld={jsonld} type="article" published={d.pubDate.toISOString()} modified={modified.toISOString()}>
+  <Crumbs items={crumbs} />
+  <article class="wrap" style="padding-top:8px">
+    <div class="read">
+      <p class="kicker">{d.kicker}</p>
+      <h1>{d.h1 || d.title}</h1>
+      <Byline published={d.pubDate} updated={modified} />
+      <img class="featured" src={img} width="1200" height="630" alt={`${d.h1 || d.title} - featured image`} fetchpriority="high" />
+      <div class="answer-box"><strong class="label">Quick answer</strong>{d.answer}</div>
+      {toc.length > 2 && (
+        <nav class="toc" aria-label="Table of contents"><strong>In this guide</strong><ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>
+      )}
+      {tool && <p class="note"><strong>Skip the manual work:</strong> use the <a href={toolPath(tool)}>{tool.name}</a> to check any answer with full steps.</p>}
+      <div set:html={info} />
+      <div class="prose"><Content /></div>
+
+      {d.faqs.length > 0 && (
+        <section class="section faq">
+          <h2>Frequently asked questions</h2>
+          {d.faqs.map(([q, a]) => (<details><summary><h3>{q}</h3></summary><p>{a}</p></details>))}
+        </section>
+      )}
+
+      {tool && (
+        <section class="section">
+          <h2>Try it yourself</h2>
+          <a class="card" href={toolPath(tool)}><h3>{tool.name}</h3><p>{tool.desc}</p></a>
+        </section>
+      )}
+      {rel.length > 0 && (
+        <section class="section">
+          <h2>Keep learning</h2>
+          <div class="card-grid">
+            {rel.map((g) => (<a class="card" href={`/${g.data.silo}/${g.id}/`}><img src={`/images/guides/${g.id}.png`} alt="" width="1200" height="630" loading="lazy" /><h3>{g.data.title}</h3></a>))}
+          </div>
+        </section>
+      )}
+      <div class="author-box">
+        <div class="av" aria-hidden="true">JP</div>
+        <div><strong><a href={SITE.author.url}>{SITE.author.name}</a></strong><br /><span class="muted">Writes and checks the worked examples on this site. <a href="/editorial-policy/">See how we check our work</a>.</span></div>
+      </div>
+    </div>
+  </article>
+</Base>

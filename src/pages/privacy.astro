@@ -1,0 +1,22 @@
+---
+import Legal from '../components/Legal.astro';
+import { SITE } from '../data/site.js';
+---
+<Legal title="Privacy Policy" description="What data Fraction Calculator Hub collects, how it is used and your choices." path="/privacy/">
+  <p>We keep data collection to a minimum. This page explains what happens when you use fractioncalculatorhub.com.</p>
+  <h2>Calculator inputs</h2>
+  <p>The numbers you type into a calculator are processed in your browser. They are not sent to our servers or stored.</p>
+  <h2>Contact form</h2>
+  <p>If you send a message through the contact form, we receive your name, email address and message so that we can reply. The form is delivered by the service Web3Forms, which passes it to our inbox. We use this information only to answer you and do not sell it.</p>
+  <h2>Server logs and hosting</h2>
+  <p>The site is hosted on Cloudflare. Like most hosts, Cloudflare processes technical data such as your IP address and browser type to deliver pages securely and block abuse. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.</p>
+  <h2>Cookies and analytics</h2>
+  <p>The site itself does not set tracking cookies. If we add privacy-friendly analytics or advertising in future, we will update this page and, where the law requires, ask for your consent first.</p>
+  <h2>Your rights</h2>
+  <p>You can ask what personal data we hold about you (for example, an email you sent us), ask us to correct it, or ask us to delete it. Contact us at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+  <h2>Children</h2>
+  <p>The site is suitable for students, but we do not knowingly collect personal data from children. Children should use the contact form only with a parent or guardian.</p>
+  <h2>Changes</h2>
+  <p>We may update this policy. The date above shows the latest change.</p>
+  <p class="note">This policy is a plain-language summary written for a small static website. It is not legal advice; have it reviewed if you add advertising or analytics.</p>
+</Legal>

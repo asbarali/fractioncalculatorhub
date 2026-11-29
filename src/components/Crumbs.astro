@@ -1,0 +1,6 @@
+---
+const { items } = Astro.props; // [[label, href]]
+---
+<nav class="crumbs wrap" aria-label="Breadcrumb">
+  {items.map(([l, h], i) => (<>{i > 0 && ' › '}{h ? <a href={h}>{l}</a> : <span aria-current="page">{l}</span>}</>))}
+</nav>

@@ -1,0 +1,49 @@
+---
+import Legal from '../components/Legal.astro';
+import { SITE } from '../data/site.js';
+const key = import.meta.env.PUBLIC_WEB3FORMS_KEY || '';
+const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITEKEY || '';
+---
+<Legal title="Contact Us" description="Contact Fraction Calculator Hub to report a mistake, suggest a calculator or ask a question." path="/contact/" noByline>
+  <p>Found a mistake, want a calculator added or have a question? Send us a message and we will reply by email. You can also write directly to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+  <form id="contact" class="form-grid" novalidate data-key={key}>
+    <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" required autocomplete="name" /></div>
+    <div class="field"><label for="email">Your email</label><input id="email" name="email" type="email" required autocomplete="email" /></div>
+    <div class="field"><label for="subject">Subject</label>
+      <select id="subject" name="subject">
+        <option>Report a mistake</option><option>Suggest a calculator</option><option>General question</option><option>Business enquiry</option>
+      </select>
+    </div>
+    <div class="field"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
+    <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    {turnstile && <div class="cf-turnstile" data-sitekey={turnstile}></div>}
+    <div><button class="btn" type="submit">Send message</button></div>
+    <p id="status" role="status" class="muted"></p>
+    <noscript><p class="note">The form needs JavaScript. Please email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> instead.</p></noscript>
+  </form>
+  {turnstile && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <p class="muted">We aim to reply within a few working days. We do not give homework answers by email, but the calculators show full steps.</p>
+</Legal>
+<script>
+  const f = document.getElementById('contact');
+  const status = document.getElementById('status');
+  const mailto = (d) => `mailto:asharaliuk@outlook.com?subject=${encodeURIComponent(d.subject + ' - fractioncalculatorhub.com')}&body=${encodeURIComponent(`${d.message}\n\nFrom: ${d.name} (${d.email})`)}`;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    if (!d.name || !/^\S+@\S+\.\S+$/.test(d.email || '') || !d.message || d.message.length < 10) { status.textContent = 'Please fill in your name, a valid email and a message of at least 10 characters.'; return; }
+    if (d.botcheck) return;
+    const key = f.dataset.key;
+    status.textContent = 'Sending…';
+    if (!key) { status.innerHTML = `The form is not connected yet. <a href="${mailto(d)}">Click here to send by email instead</a>.`; return; }
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...d, access_key: key, from_name: 'Fraction Calculator Hub', subject: `${d.subject} - fractioncalculatorhub.com` }) });
+      const j = await res.json();
+      if (j.success) { status.className = 'ok'; status.textContent = 'Thanks! Your message has been sent.'; f.reset(); }
+      else throw new Error(j.message);
+    } catch (err) {
+      status.className = 'error';
+      status.innerHTML = `Sorry, that did not send. <a href="${mailto(d)}">Send it by email instead</a>.`;
+    }
+  });
+</script>

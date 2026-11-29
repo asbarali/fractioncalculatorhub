@@ -1,0 +1,113 @@
+---
+import '../styles/global.css';
+import { SITE, SILOS } from '../data/site.js';
+import { logoIcon } from '../lib/visuals.js';
+const { title, description, path = '/', ogImage = '/og/default.png', jsonld = [], noindex = false, type = 'website', published, modified } = Astro.props;
+const canonical = new URL(path, SITE.url).href;
+const og = new URL(ogImage, SITE.url).href;
+const withSite = `${title} | ${SITE.name}`;
+const fullTitle = title.includes(SITE.name) || withSite.length > 62 ? title : withSite;
+const nav = [
+  ['/', 'Calculator'],
+  ['/fractions/', 'Fractions'],
+  ['/factors-and-multiples/', 'LCM & GCF'],
+  ['/ratios-and-percentages/', 'Ratios'],
+  ['/triangles/', 'Triangles'],
+  ['/guides/', 'Guides'],
+];
+const org = { '@type': 'Organization', '@id': `${SITE.url}/#org`, name: SITE.name, url: SITE.url, logo: `${SITE.url}/logo.png` };
+const site = { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: SITE.url, name: SITE.name, publisher: { '@id': `${SITE.url}/#org` } };
+const graph = { '@context': 'https://schema.org', '@graph': [org, site, ...jsonld] };
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1'} />
+  <meta name="theme-color" content="#0F766E" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  {published && <meta property="article:published_time" content={published} />}
+  {modified && <meta property="article:modified_time" content={modified} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={og} />
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label={`${SITE.name} home`}>
+        <svg viewBox="0 0 64 64" aria-hidden="true" set:html={logoIcon(64)} />
+        <span>Fraction Calculator <b>Hub</b></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav class="nav" id="nav" aria-label="Main">
+        {nav.map(([href, label]) => <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+      </nav>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h2>{SITE.name}</h2>
+          <p>Free calculators that show their working, written and checked by <a href={SITE.author.url}>{SITE.author.name}</a>.</p>
+        </div>
+        <div>
+          <h2>Calculators</h2>
+          <ul>
+            <li><a href="/">Fraction Calculator</a></li>
+            <li><a href="/fractions/simplify-fractions/">Simplify Fractions</a></li>
+            <li><a href="/factors-and-multiples/lcm-calculator/">LCM Calculator</a></li>
+            <li><a href="/factors-and-multiples/gcf-calculator/">GCF Calculator</a></li>
+            <li><a href="/triangles/hypotenuse-calculator/">Hypotenuse Calculator</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Learn</h2>
+          <ul>
+            {Object.entries(SILOS).map(([k, s]) => <li><a href={`/${k}/`}>{s.name}</a></li>)}
+            <li><a href="/guides/">All guides</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>About</h2>
+          <ul>
+            <li><a href="/about/">About us</a></li>
+            <li><a href="/editorial-policy/">Editorial policy</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/disclaimer/">Disclaimer</a></li>
+            <li><a href="/terms/">Terms of use</a></li>
+            <li><a href="/privacy/">Privacy policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal">© {SITE.year} {SITE.name}. Results are for learning and general use; always check important work.</p>
+    </div>
+  </footer>
+  <script is:inline>
+    (function(){var b=document.querySelector('.nav-toggle'),n=document.getElementById('nav');if(!b)return;b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});})();
+  </script>
+</body>
+</html>

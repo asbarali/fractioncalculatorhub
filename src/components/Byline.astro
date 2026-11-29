@@ -1,0 +1,11 @@
+---
+import { SITE } from '../data/site.js';
+const { updated = SITE.lastReviewed, published } = Astro.props;
+const fmt = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<div class="byline">
+  <span>By <a href={SITE.author.url} rel="author">{SITE.author.name}</a></span>
+  {published && <span>Published <time datetime={new Date(published).toISOString().slice(0,10)}>{fmt(published)}</time></span>}
+  <span>Updated <time datetime={new Date(updated).toISOString().slice(0,10)}>{fmt(updated)}</time></span>
+  <span><a href="/editorial-policy/">How we check our work</a></span>
+</div>

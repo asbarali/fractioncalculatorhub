@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { getCollection } from 'astro:content';
+import { SITE, SILOS } from '../../data/site.js';
+const all = (await getCollection('guides')).filter((g) => g.data.pubDate <= new Date()).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+const title = 'Math Guides: Fractions, LCM, GCF, Ratios and More';
+const desc = 'Plain-English guides with worked examples and diagrams for fractions, LCM, GCF, prime factors, ratios and the Pythagorean theorem.';
+---
+<Base title={title} description={desc} path="/guides/" jsonld={[{ '@type': 'CollectionPage', name: title, url: SITE.url + '/guides/', description: desc }]}>
+  <Crumbs items={[['Home', '/'], ['Guides', null]]} />
+  <div class="wrap">
+    <h1>Math Guides</h1>
+    <p class="muted read" style="margin:0">{desc}</p>
+    {Object.entries(SILOS).map(([k, s]) => {
+      const list = all.filter((g) => g.data.silo === k);
+      return list.length ? (
+        <section class="section">
+          <h2><a href={`/${k}/`} style="text-decoration:none">{s.name}</a></h2>
+          <div class="card-grid">
+            {list.map((g) => (<a class="card" href={`/${k}/${g.id}/`}><img src={`/images/guides/${g.id}.png`} alt="" width="1200" height="630" loading="lazy" /><h3>{g.data.title}</h3><p>{g.data.description}</p></a>))}
+          </div>
+        </section>
+      ) : null;
+    })}
+  </div>
+</Base>

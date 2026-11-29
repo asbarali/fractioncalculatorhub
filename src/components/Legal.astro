@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from './Crumbs.astro';
+import { SITE } from '../data/site.js';
+const { title, description, path, updated = SITE.lastReviewed, noByline = false } = Astro.props;
+const fmt = new Date(updated).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const jsonld = [{ '@type': 'WebPage', name: title, url: SITE.url + path, description }];
+---
+<Base title={title} description={description} path={path} jsonld={jsonld}>
+  <Crumbs items={[['Home', '/'], [title, null]]} />
+  <div class="wrap">
+    <div class="read">
+      <h1>{title}</h1>
+      {!noByline && <p class="muted">Last updated {fmt}</p>}
+      <div class="prose"><slot /></div>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import { getCollection } from 'astro:content';
+import { SITE, SILOS } from '../../data/site.js';
+import { TOOLS, toolPath } from '../../data/tools.js';
+export function getStaticPaths() { return Object.keys(SILOS).map((silo) => ({ params: { silo } })); }
+const { silo } = Astro.params;
+const s = SILOS[silo];
+const tools = TOOLS.filter((t) => t.silo === silo && t.slug);
+const homeTool = silo === 'fractions' ? TOOLS.find((t) => !t.slug) : null;
+const guides = (await getCollection('guides')).filter((g) => g.data.silo === silo && g.data.pubDate <= new Date()).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+const path = `/${silo}/`;
+const jsonld = [{ '@type': 'CollectionPage', name: s.title, description: s.desc, url: SITE.url + path, isPartOf: { '@id': `${SITE.url}/#website` } }, { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' }, { '@type': 'ListItem', position: 2, name: s.name }] }];
+---
+<Base title={s.title} description={s.desc} path={path} jsonld={jsonld}>
+  <Crumbs items={[['Home', '/'], [s.name, null]]} />
+  <div class="wrap">
+    <h1>{s.title}</h1>
+    <p class="muted read" style="margin:0 0 8px">{s.desc}</p>
+    <section class="section">
+      <h2>Calculators</h2>
+      <div class="card-grid">
+        {homeTool && <a class="card" href="/"><h3>{homeTool.name}</h3><p>{homeTool.desc}</p></a>}
+        {tools.map((t) => (<a class="card" href={toolPath(t)}><h3>{t.name}</h3><p>{t.desc}</p></a>))}
+      </div>
+    </section>
+    <section class="section">
+      <h2>Guides</h2>
+      {guides.length === 0 ? <p>New guides are published every day. Check back soon.</p> : (
+        <div class="card-grid">
+          {guides.map((g) => (<a class="card" href={`/${silo}/${g.id}/`}><img src={`/images/guides/${g.id}.png`} alt="" width="1200" height="630" loading="lazy" /><h3>{g.data.title}</h3><p>{g.data.description}</p></a>))}
+        </div>
+      )}
+    </section>
+  </div>
+</Base>

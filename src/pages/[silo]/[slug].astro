@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import { TOOLS } from '../../data/tools.js';
+import ToolPage from '../../components/ToolPage.astro';
+import GuidePage from '../../components/GuidePage.astro';
+export async function getStaticPaths() {
+  const now = new Date();
+  const guides = (await getCollection('guides')).filter((g) => g.data.pubDate <= now);
+  return [
+    ...TOOLS.filter((t) => t.slug).map((t) => ({ params: { silo: t.silo, slug: t.slug }, props: { kind: 'tool', tool: t } })),
+    ...guides.map((g) => ({ params: { silo: g.data.silo, slug: g.id }, props: { kind: 'guide', guide: g } })),
+  ];
+}
+const { kind, tool, guide } = Astro.props;
+---
+{kind === 'tool' ? <ToolPage tool={tool} /> : <GuidePage guide={guide} />}
