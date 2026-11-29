@@ -39,9 +39,9 @@ const jsonld = [
 ];
 ---
 <Base title={tool.title} description={tool.desc} path={path} ogImage={`/og/tools/${tool.slug || 'home'}.png`} jsonld={jsonld}>
-  <Crumbs items={crumbs} />
-  <div class="wrap" style="padding-top:8px">
-    <div class="read" style="max-width:900px;margin:0">
+  <div class="wrap">
+    <Crumbs items={crumbs} />
+    <div class="read" style="max-width:900px;margin:0;padding-top:8px">
       <h1>{tool.h1}</h1>
       <Byline />
       <div class="answer-box"><strong class="label">Quick answer</strong>{tool.answer}</div>

@@ -41,7 +41,7 @@ p { margin: 0 0 1em; }
 }
 
 /* page head */
-.crumbs { font-size: .9rem; color: var(--mute); margin: 18px 0 0; }
+.crumbs { font-size: .9rem; color: var(--mute); margin-top: 18px; }
 .crumbs a { color: var(--mute); }
 .byline { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--mute); font-size: .92rem; margin-bottom: 18px; }
 .byline a { color: var(--mute); font-weight: 600; }

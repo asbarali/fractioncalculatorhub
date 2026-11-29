@@ -14,8 +14,8 @@ const path = `/${silo}/`;
 const jsonld = [{ '@type': 'CollectionPage', name: s.title, description: s.desc, url: SITE.url + path, isPartOf: { '@id': `${SITE.url}/#website` } }, { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' }, { '@type': 'ListItem', position: 2, name: s.name }] }];
 ---
 <Base title={s.title} description={s.desc} path={path} jsonld={jsonld}>
-  <Crumbs items={[['Home', '/'], [s.name, null]]} />
   <div class="wrap">
+    <Crumbs items={[['Home', '/'], [s.name, null]]} />
     <h1>{s.title}</h1>
     <p class="muted read" style="margin:0 0 8px">{s.desc}</p>
     <section class="section">

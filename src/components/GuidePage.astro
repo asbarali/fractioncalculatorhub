@@ -26,9 +26,10 @@ const jsonld = [
 ];
 ---
 <Base title={d.title} description={d.description} path={path} ogImage={img} jsonld={jsonld} type="article" published={d.pubDate.toISOString()} modified={modified.toISOString()}>
-  <Crumbs items={crumbs} />
-  <article class="wrap" style="padding-top:8px">
+  <article class="wrap">
     <div class="read">
+      <Crumbs items={crumbs} />
+      <div style="padding-top:8px">
       <p class="kicker">{d.kicker}</p>
       <h1>{d.h1 || d.title}</h1>
       <Byline published={d.pubDate} updated={modified} />
@@ -65,6 +66,7 @@ const jsonld = [
       <div class="author-box">
         <div class="av" aria-hidden="true">JP</div>
         <div><strong><a href={SITE.author.url}>{SITE.author.name}</a></strong><br /><span class="muted">Writes and checks the worked examples on this site. <a href="/editorial-policy/">See how we check our work</a>.</span></div>
+      </div>
       </div>
     </div>
   </article>

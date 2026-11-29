@@ -8,8 +8,8 @@ const title = 'Math Guides: Fractions, LCM, GCF, Ratios and More';
 const desc = 'Plain-English guides with worked examples and diagrams for fractions, LCM, GCF, prime factors, ratios and the Pythagorean theorem.';
 ---
 <Base title={title} description={desc} path="/guides/" jsonld={[{ '@type': 'CollectionPage', name: title, url: SITE.url + '/guides/', description: desc }]}>
-  <Crumbs items={[['Home', '/'], ['Guides', null]]} />
   <div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Guides', null]]} />
     <h1>Math Guides</h1>
     <p class="muted read" style="margin:0">{desc}</p>
     {Object.entries(SILOS).map(([k, s]) => {
