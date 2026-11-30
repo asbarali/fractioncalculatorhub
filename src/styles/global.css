@@ -14,7 +14,7 @@ a:hover { color: var(--teal); }
 h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; margin: 1.6em 0 .5em; }
 h1 { font-size: clamp(1.9rem, 4.5vw, 2.7rem); margin-top: .3em; font-weight: 800; }
 h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 800; }
-h3 { font-size: 1.15rem; font-weight: 700; }
+h3, .step-heading { font-size: 1.15rem; font-weight: 700; }
 p { margin: 0 0 1em; }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 4px; }
 .skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: #fff; padding: .6rem 1rem; z-index: 99; }
@@ -121,6 +121,13 @@ details[open] summary { margin-bottom: 8px; }
 .site-footer { margin-top: 70px; background: var(--ink); color: #CBD5E1; padding: 44px 0 26px; font-size: .95rem; }
 .site-footer a { color: #E2E8F0; text-decoration: none; }
 .site-footer a:hover { color: var(--amber); text-decoration: underline; }
+/* In-text author credit. Other footer links sit in lists and stay undecorated. */
+.site-footer a.author-link,
+.site-footer a.author-link:hover {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
 .foot-grid { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .site-footer h2 { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: #fff; margin: 0 0 10px; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
