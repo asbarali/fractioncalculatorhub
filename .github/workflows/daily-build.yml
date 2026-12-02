@@ -1,8 +1,17 @@
-# Publishes scheduled guides. Guides have an exact pubDate (date + time). Every hour this job checks
-# whether more guides are due than are live on the site and, only then, triggers a Cloudflare Pages build.
-# That gives ~2 builds a day (morning + evening guide) and stays inside the free build limit.
-# Setup: Cloudflare Pages > Settings > Builds > Deploy hooks > create hook, then add the URL as a
-# GitHub repository secret named CLOUDFLARE_DEPLOY_HOOK.
+# Publishes scheduled guides. Guides have an exact pubDate (date + time).
+# Every hour this job checks whether more guides are due than are live and,
+# only then, triggers a Cloudflare Pages build (about two builds a day).
+#
+# GitHub Actions cannot read the live sitemap: Cloudflare Bot Fight Mode
+# returns 403. A blocked fetch is unknown, not zero. The last known count is
+# .due-state/state.json — seeded in git (11 guides were live on 2026-11-29),
+# then kept in the Actions cache. After the deploy hook succeeds, --commit
+# records that due count so a still-blocked sitemap does not build again
+# until a newer guide is due. Cron may skip or delay an hour; the check
+# compares counts, not a 60-minute window.
+#
+# Setup: Cloudflare Pages > Settings > Builds > Deploy hooks > create hook,
+# then add the URL as a GitHub repository secret named CLOUDFLARE_DEPLOY_HOOK.
 name: Scheduled publish
 on:
   schedule:
@@ -13,13 +22,26 @@ on:
         description: 'Force a build even if nothing is due'
         type: boolean
         default: false
+
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   check-and-trigger:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - name: Restore last known live count
+        uses: actions/cache@v4
+        with:
+          path: .due-state
+          key: due-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            due-state-v1-
       - name: Is a guide due?
         id: due
         env:
@@ -30,3 +52,6 @@ jobs:
         run: |
           if [ -z "${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}" ]; then echo "Secret CLOUDFLARE_DEPLOY_HOOK missing"; exit 1; fi
           curl -fsS -X POST "${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}"
+      - name: Remember the due count this build publishes
+        if: steps.due.outputs.trigger == 'true'
+        run: node scripts/due-check.mjs --commit "${{ steps.due.outputs.due }}"

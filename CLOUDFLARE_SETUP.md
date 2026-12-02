@@ -13,7 +13,7 @@
 6. Submit https://fractioncalculatorhub.com/sitemap.xml in Google Search Console and Bing Webmaster.
 
 ## Scheduled publishing
-Each guide has an exact `pubDate` (ISO date-time with +05:00). A build only includes guides whose time has passed. The workflow `.github/workflows/daily-build.yml` runs hourly, compares the guides due now with the guides in the live sitemap, and only triggers the deploy hook when something is due (about 2 builds per day). Manual run: Actions > Scheduled publish > Run workflow (tick "force" to rebuild anyway). To move or add a guide, edit its `pubDate` in `src/content/guides/*.md`.
+Each guide has an exact `pubDate` (ISO date-time with +05:00). A build only includes guides whose time has passed. The workflow `.github/workflows/daily-build.yml` runs hourly and triggers the deploy hook only when more guides are due than the live sitemap shows, or — if Cloudflare blocks that fetch — more than the last known count saved in Actions cache (seeded from `.due-state/state.json`). A blocked sitemap is unknown, not zero, so it does not rebuild every hour. One build still runs when a new guide comes due, even if several hours were skipped. Manual run: Actions > Scheduled publish > Run workflow (tick "force" to rebuild anyway). To move or add a guide, edit its `pubDate` in `src/content/guides/*.md`.
 
 ## Checks
 `npm install && npm run build && npm run verify` must finish with `problems: 0`. `npm run build` also copies the 404 page to `/404/` (postbuild).
